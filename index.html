@@ -124,7 +124,7 @@ async function init(){
  const chip=document.getElementById('conn');
  try{GAS=makeGas();const r=await run('api_load');GAS.load(r);DB=GAS;setAdmin(r.admin)}
  catch(e){chip.textContent='接続エラー';document.getElementById('app').innerHTML='<div class="banner red">サーバーに接続できません：'+esc(errMsg(e))+'</div>';return}
- COLLS.forEach(n=>DB.collection(n).onSnapshot(s=>{S[n]=parseSnap(s);if(n==='master')rebuild();dataReady();render()}));
+ const got={};COLLS.forEach(n=>DB.collection(n).onSnapshot(s=>{S[n]=parseSnap(s);got[n]=1;if(n==='master')rebuild();if(COLLS.every(c=>got[c]))dataReady();render()}));
  const tick=()=>GAS.poll().catch(()=>{});
  setInterval(()=>{if(!document.hidden)tick()},15000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
