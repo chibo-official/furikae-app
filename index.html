@@ -68,7 +68,7 @@ small{color:var(--sub)}
 <body>
 <header><img src="icons/icon-192.png" alt="CHIBO" style="width:34px;height:34px;border-radius:8px;background:#fff"><h1>振替人件費 入力・照合システム</h1><span class="chip" id="fy"></span><span class="sp"></span>
 <label style="color:#fff;font-size:12px">対象月 <select id="msel"></select></label>
-<button class="b o s" data-act="install" id="instbtn">ホーム画面に追加</button><button class="b o s" data-act="admin" id="admbtn">管理者ログイン</button><button class="b o s" data-act="help">使い方</button><span class="chip" id="conn">接続中…</span></header>
+<button class="b o s" data-act="install" id="instbtn">ホーム画面に追加</button><button class="b o s" data-act="admin" id="admbtn">管理者ログイン</button><button class="b o s" data-act="help">使い方</button><a class="b o s" href="https://teachme.jp/61118/manuals/53536852" target="_blank" rel="noopener" style="text-decoration:none">マニュアル</a><span class="chip" id="conn">接続中…</span></header>
 <nav id="nav"></nav>
 <main id="app"><p class="mut">読み込み中…</p></main>
 <dialog id="dlg"></dialog>
@@ -404,7 +404,7 @@ function help(){const d=document.getElementById('dlg');d.innerHTML=`<h3>使い�
 <ol><li><b>① 提出</b>：自部門を選び、相手先ごとに振替額（円・千円未満は000）を「出す（−）／受ける（＋）」で入力。相手先の入力と逆の符号で同額になれば「一致」です。千房㈱⇔HDの応援は、人別の明細（円）も入力します。入力後は「入力完了にする」を押し、内容を確認して「こちらで完了」を押してください。</li>
 <li><b>② 閲覧</b>：年間報告書（月別の振替人件費）、照合マトリクス、本部振替内訳を確認できます。</li>
 <li><b>④ マスター</b>：店舗・部署とグループの追加・名称変更・並べ替え・無効化・削除を行います（管理者のみ）。</li><li><b>③ 確認（経理部）</b>：進捗、照合不一致、全社合計（0でOK）を確認し、入力の受付開始・締め切りを行います。</li></ol>
-<p>右上の「ホーム画面に追加」から、スマホ・タブレット・PCのホーム画面（デスクトップ）にアイコンを置けます。</p><p>月初に経理部から入力依頼と期限が案内されます。期限までに照合できなかった場合、その店舗等の人件費振替は行われません。特段の事情で経理部と別に取り決めた振替は、入力不要です。</p>
+<p>操作マニュアル（スクショ付き）は、右上の「マニュアル」または <a href="https://teachme.jp/61118/manuals/53536852" target="_blank" rel="noopener">こちら（Teach me Biz）</a> から開けます。</p><p>右上の「ホーム画面に追加」から、スマホ・タブレット・PCのホーム画面（デスクトップ）にアイコンを置けます。</p><p>月初に経理部から入力依頼と期限が案内されます。期限までに照合できなかった場合、その店舗等の人件費振替は行われません。特段の事情で経理部と別に取り決めた振替は、入力不要です。</p>
 <div style="text-align:right"><button class="b" onclick="document.getElementById('dlg').close()">閉じる</button></div>`;d.showModal()}
 init();
 </script></body></html>
