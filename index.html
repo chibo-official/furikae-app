@@ -374,7 +374,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
  else if(a==='del'){if(!needWho())return;const ls={...linesOf(m,e)};delete ls[k];await saveLines(ls,false)}
  else if(a==='match'){if(!needWho())return;const ls={...linesOf(m,e)};ls[k]=-(linesOf(m,k)[e]||0);await saveLines(ls,false)}
  else if(a==='take'){if(!needWho())return;const ls={...linesOf(m,e)};ls[k]=-(linesOf(m,k)[e]||0);await saveLines(ls,false)}
- else if(a==='done'){if(!needWho())return;const un=mismatchOf(m,e);if(un&&!window.confirm('照合できていない項目が'+un+'件あります。このまま完了にしますか？'))return;await saveLines(linesOf(m,e),true);toast('入力完了を報告しました。経理部へメールまたはLINE WORKSでもお知らせください')}
+ else if(a==='done'){if(!needWho())return;doneDialog()}
  else if(a==='undone'){await saveLines(linesOf(m,e),false)}
  else if(a==='hdadd'){if(!needWho())return;const f=BYNAME[ui.hd.frm.trim()],t=BYNAME[ui.hd.to.trim()],y=num(ui.hd.yen),w=ui.hd.worker.trim();
   if(!f||!t||f===t){toast('所属と応援先を一覧から選んでください（同じ部門は不可）',true);return}if(!w){toast('勤務者名を入力してください',true);return}if(!y){toast('振替額（円）を入力してください',true);return}
@@ -387,9 +387,21 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
  else if(a==='copyAnnual'){const rows=[['コード','名称',...MONTHS.map(mlabel),'通期']];annualRows().filter(r=>r.e).map(r=>r.e).forEach(x=>{let s=0;const v=MONTHS.map(mo=>{const q=annualVal(mo,x.id);if(q!=null)s+=q;return q==null?'':q});rows.push([x.code,x.name,...v,s])});copyText(rows.map(r=>r.join('\t')).join('\n'))}
  else if(a==='copyHd'){const hl=Object.values(S.hd).filter(x=>x&&x.m===m);copyText([['所属','応援先','勤務者','振替額（円）'],...hl.map(x=>[EBY[x.frm]?.name,EBY[x.to]?.name,x.worker,x.yen])].map(r=>r.join('\t')).join('\n'))}
 });
+function doneDialog(){const m=ui.month,e=ui.ent,d=document.getElementById('dlg'),ls=linesOf(m,e);
+ const keys=Object.keys(ls).sort((a,b)=>ENTS.findIndex(x=>x.id===a)-ENTS.findIndex(x=>x.id===b));let out=0,inn=0;keys.forEach(k=>ls[k]<0?out+=ls[k]:inn+=ls[k]);
+ const un=mismatchOf(m,e);
+ const hl=Object.values(S.hd).filter(x=>x&&x.m===m&&(x.frm===e||x.to===e));
+ let h=`<h3>${mlabel(m)}分の振替内容の確認</h3><p class="mut" style="margin:0 0 8px">${esc(EBY[e].name)}（入力者：${esc(ui.who)}）</p>`;
+ if(un)h+=`<div class="banner red" style="margin:0 0 8px">照合できていない項目が${un}件あります。</div>`;
+ h+=keys.length?`<table><tr><th>相手先</th><th>区分</th><th class="n">金額（円）</th><th>照合</th></tr>${keys.map(k=>{const v=ls[k],b=linesOf(m,k)[e]||0;const st=b===-v?'<span class="tag ok">一致</span>':b===0?'<span class="tag wn">相手未入力</span>':'<span class="tag ng">不一致</span>';return`<tr><td>${esc(EBY[k]?.name)}</td><td>${v<0?'出す（−）':'受ける（＋）'}</td><td class="n">${Math.abs(v).toLocaleString()}</td><td>${st}</td></tr>`}).join('')}<tr><td colspan="2"><b>純額</b></td><td class="n"><b>${fmt(out+inn)}</b></td><td><small>出す ${fmt(out)} ／ 受ける ${fmt(inn)}</small></td></tr></table>`:'<p>振替はありません（「振替なし」で完了します）。</p>';
+ if(hl.length)h+=`<p style="margin:12px 0 4px"><b>本部振替内訳（人別明細）</b></p><table><tr><th>所属</th><th>応援先</th><th>勤務者</th><th class="n">金額（円）</th></tr>${hl.map(x=>`<tr><td>${esc(EBY[x.frm]?.name)}</td><td>${esc(EBY[x.to]?.name)}</td><td>${esc(x.worker)}</td><td class="n">${(x.yen||0).toLocaleString()}</td></tr>`).join('')}</table>`;
+ h+=`<div style="text-align:right;margin-top:14px"><button class="b o" id="dn_back">戻って修正</button> <button class="b" id="dn_ok">こちらで完了</button></div>`;
+ d.innerHTML=h;d.showModal();
+ document.getElementById('dn_back').onclick=()=>d.close();
+ document.getElementById('dn_ok').onclick=async()=>{d.close();await saveLines(linesOf(m,e),true);toast('入力を完了しました')}}
 function help(){const d=document.getElementById('dlg');d.innerHTML=`<h3>使い方</h3>
 <p><b>目的：</b>月次決算に振替人件費を正しく反映させる。</p>
-<ol><li><b>① 提出</b>：自部門を選び、相手先ごとに振替額（円・千円未満は000）を「出す（−）／受ける（＋）」で入力。相手先の入力と逆の符号で同額になれば「一致」です。千房㈱⇔HDの応援は、人別の明細（円）も入力します。入力後は「入力完了にする」を押し、経理部へメールまたはLINE WORKSでお知らせください。</li>
+<ol><li><b>① 提出</b>：自部門を選び、相手先ごとに振替額（円・千円未満は000）を「出す（−）／受ける（＋）」で入力。相手先の入力と逆の符号で同額になれば「一致」です。千房㈱⇔HDの応援は、人別の明細（円）も入力します。入力後は「入力完了にする」を押し、内容を確認して「こちらで完了」を押してください。</li>
 <li><b>② 閲覧</b>：年間報告書（月別の振替人件費）、照合マトリクス、本部振替内訳を確認できます。</li>
 <li><b>④ マスター</b>：店舗・部署とグループの追加・名称変更・並べ替え・無効化・削除を行います（管理者のみ）。</li><li><b>③ 確認（経理部）</b>：進捗、照合不一致、全社合計（0でOK）を確認し、入力の受付開始・締め切りを行います。</li></ol>
 <p>右上の「ホーム画面に追加」から、スマホ・タブレット・PCのホーム画面（デスクトップ）にアイコンを置けます。</p><p>月初に経理部から入力依頼と期限が案内されます。期限までに照合できなかった場合、その店舗等の人件費振替は行われません。特段の事情で経理部と別に取り決めた振替は、入力不要です。</p>
