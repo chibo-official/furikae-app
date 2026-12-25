@@ -205,7 +205,7 @@ function vSubmit(){
  let out=0,inn=0;keys.forEach(k=>lines[k]<0?out+=lines[k]:inn+=lines[k]);
  const unm=mismatchOf(m,e);
  h+=`<div class="card"><h2>① 振替人件費（単位：円・千円未満は000で入力）</h2>
- <p class="mut" style="margin:0 0 8px">応援に出した人件費は「出す（−）」、応援に来てもらった人件費は「受ける（＋）」で、相手先ごとに入力します。相手先も同じ内容（逆の符号）を入力すると照合OKになります。</p>`;
+ <p class="mut" style="margin:0 0 8px">応援に出した人件費は「出す（−）」、応援に来てもらった人件費は「受ける（＋）」で、相手先ごとに入力します。相手先も同じ内容（逆の符号）を入力すると照合OKになります。${UNITNOTE}</p>`;
  if(keys.length){h+=`<table><tr><th>相手先</th><th>区分</th><th class="n">金額（円）</th><th>照合</th><th></th></tr>`;
   keys.forEach(k=>{const v=lines[k],b=linesOf(m,k)[e]||0;let st;
    if(b===-v)st='<span class="tag ok">一致</span>';
@@ -217,7 +217,7 @@ function vSubmit(){
  if(open)h+=`<div class="row" style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
   <label class="f">相手先<input id="a_to" data-in="a_to" list="entlist" value="${esc(ui.add.to)}" placeholder="名称を入力して選択" style="width:260px"></label>
   <label class="f">区分<select id="a_dir" data-in="a_dir"><option value="out" ${ui.add.dir==='out'?'selected':''}>出す（−）</option><option value="in" ${ui.add.dir==='in'?'selected':''}>受ける（＋）</option></select></label>
-  <label class="f">金額（円）<input id="a_amt" data-in="a_amt" value="${esc(ui.add.amt)}" inputmode="numeric" placeholder="例：10000" style="width:120px;text-align:right"></label>
+  <label class="f">金額（円）<input id="a_amt" data-in="a_amt" value="${esc(ui.add.amt)}" inputmode="numeric" placeholder="例：1000" style="width:120px;text-align:right"></label>
   <button class="b" data-act="add" style="align-self:flex-end">追加</button></div>`;
  // suggestions
  const sug=ENTS.filter(o=>o.id!==e&&lines[o.id]==null&&(linesOf(m,o.id)[e]||0)!==0);
@@ -226,8 +226,8 @@ function vSubmit(){
  // hd detail
  const hl=Object.entries(S.hd).filter(([id,x])=>x&&x.m===m).sort((a,b)=>(a[1].at||0)-(b[1].at||0));
  const mine=hl.filter(([id,x])=>x.frm===e||x.to===e);
- h+=`<div class="card"><h2>② 本部振替内訳（千房㈱⇔HDの人別明細・金額は円）</h2>
- <p class="mut" style="margin:0 0 8px">千房㈱の店舗・部署とHDの部門の間で応援した人を、個人別に入力します（所属 ⇒ 応援先）。千円未満は000で入力してください（①の金額と同じ円単位です）。他部門が先に入力済みの場合も、そのまま追加で入力できます。</p>
+ h+=`<div class="card"><h2>② 本部振替内訳（千房㈱⇔HDの人別明細・単位：円・千円未満は000で入力）</h2>
+ <p class="mut" style="margin:0 0 8px">千房㈱の店舗・部署とHDの部門の間で応援した人を、個人別に入力します（所属 ⇒ 応援先）。他部門が先に入力済みの場合も、そのまま追加で入力できます。${UNITNOTE}</p>
  <label class="mut"><input type="checkbox" data-ch="mine" ${ui.mine?'checked':''}> 自部門の明細のみ表示</label>
  <table style="margin-top:6px"><tr><th>所属</th><th>応援先</th><th>勤務者</th><th class="n">振替額（円）</th><th></th></tr>`;
  const shown=ui.mine?mine:hl;
@@ -323,6 +323,7 @@ function vMaster(){
   <button class="b" data-act="madd" style="align-self:flex-end">追加</button></div>`;
  h+=`</div><datalist id="grplist">${gs.map(g=>`<option value="${esc(g.section)}"></option>`).join('')}</datalist>`;return h}
 /* ---------- actions ---------- */
+const UNITNOTE='金額は円単位で入力します。千円未満は000にしてください（例：1,000円 → 1000、1万円 → 10000、2万5千円 → 25000）。';
 const is1000=n=>n%1000===0;
 const MSG1000='千円未満は000で入力してください（例：1万円 → 10000）';
 const num=s=>{s=String(s||'').normalize('NFKC').replace(/[,\s]/g,'');return /^-?\d+(\.\d+)?$/.test(s)?Math.floor(Math.abs(parseFloat(s))):null};
