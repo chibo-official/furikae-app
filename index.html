@@ -238,7 +238,7 @@ function vSubmit(){
   <label class="f">所属（出す側）<input id="h_frm" data-in="h_frm" list="entlist" value="${esc(ui.hd.frm)}" style="width:220px"></label>
   <label class="f">応援先<input id="h_to" data-in="h_to" list="entlist" value="${esc(ui.hd.to)}" style="width:220px"></label>
   <label class="f">勤務者（フルネーム）<input id="h_w" data-in="h_w" value="${esc(ui.hd.worker)}" style="width:150px"></label>
-  <label class="f">振替額（円）<input id="h_y" data-in="h_y" value="${esc(ui.hd.yen)}" inputmode="numeric" style="width:110px;text-align:right"></label>
+  <label class="f">振替額（円）<input id="h_y" data-in="h_y" value="${esc(ui.hd.yen)}" inputmode="numeric" placeholder="例：1000" style="width:110px;text-align:right"></label>
   <button class="b" data-act="hdadd" style="align-self:flex-end">追加</button></div>`;
  h+='</div>';
  h+=`<div class="card"><h2>③ 入力完了の報告</h2><div class="row">${tagS[entStatus(m,e)]}
